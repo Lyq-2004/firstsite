@@ -1,0 +1,138 @@
+<template>
+  <div class="history-container">
+    <el-card class="history-card">
+      <template #header>
+        <div class="card-header">
+          <h2>打卡历史</h2>
+        </div>
+      </template>
+
+      <div class="filter-section" style="margin-bottom: 20px">
+        <el-date-picker
+          v-model="dateRange"
+          type="daterange"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          @change="handleDateChange"
+        />
+        <el-button @click="loadHistory" style="margin-left: 10px">查询</el-button>
+        <el-button @click="resetFilter">重置</el-button>
+      </div>
+
+      <el-table :data="checkInList" style="width: 100%" v-loading="loading">
+        <el-table-column prop="checkDate" label="打卡日期" width="180" />
+        <el-table-column prop="checkTime" label="打卡时间" width="200">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.checkTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="remark" label="备注" />
+      </el-table>
+
+      <div v-if="checkInList.length === 0 && !loading" class="empty-state">
+        <el-empty description="暂无打卡记录" />
+      </div>
+    </el-card>
+  </div>
+</template>
+
+<script>
+import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import api from '../utils/api'
+
+export default {
+  name: 'History',
+  setup() {
+    const loading = ref(false)
+    const checkInList = ref([])
+    const dateRange = ref(null)
+
+    const formatDateTime = (dateTime) => {
+      if (!dateTime) return '-'
+      return new Date(dateTime).toLocaleString('zh-CN')
+    }
+
+    const loadHistory = async () => {
+      loading.value = true
+      try {
+        const params = {}
+        if (dateRange.value && dateRange.value.length === 2) {
+          params.startDate = dateRange.value[0]
+          params.endDate = dateRange.value[1]
+        }
+        const response = await api.get('/checkin/list', { params })
+        if (response.code === 200) {
+          checkInList.value = response.data || []
+        } else {
+          ElMessage.error(response.message || '获取打卡历史失败')
+        }
+      } catch (error) {
+        ElMessage.error(error.response?.data?.message || '获取打卡历史失败')
+      } finally {
+        loading.value = false
+      }
+    }
+
+    const handleDateChange = () => {
+      loadHistory()
+    }
+
+    const resetFilter = () => {
+      dateRange.value = null
+      loadHistory()
+    }
+
+    onMounted(() => {
+      loadHistory()
+    })
+
+    return {
+      loading,
+      checkInList,
+      dateRange,
+      formatDateTime,
+      loadHistory,
+      handleDateChange,
+      resetFilter
+    }
+  }
+}
+</script>
+
+<style scoped>
+.history-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.history-card {
+  width: 100%;
+  max-width: 1000px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  text-align: center;
+}
+
+.card-header h2 {
+  color: #667eea;
+  margin: 0;
+}
+
+.filter-section {
+  display: flex;
+  align-items: center;
+}
+
+.empty-state {
+  margin-top: 40px;
+}
+</style>
+
+
