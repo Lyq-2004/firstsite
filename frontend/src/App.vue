@@ -3,7 +3,7 @@
     <el-container>
       <el-header v-if="isAuthenticated">
         <div class="header-content">
-          <h2>每日打卡系统</h2>
+          <h2>个人系统</h2>
           <div class="user-info">
             <span>欢迎, {{ username }}</span>
             <el-button type="danger" @click="logout">退出登录</el-button>
@@ -94,5 +94,3 @@ export default {
   min-height: calc(100vh - 60px);
 }
 </style>
-
-

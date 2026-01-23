@@ -25,3 +25,4 @@ public interface CheckInRepository extends JpaRepository<CheckIn, Long> {
 }
 
 
+

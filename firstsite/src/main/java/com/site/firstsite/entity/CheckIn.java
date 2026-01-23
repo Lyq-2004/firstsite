@@ -9,9 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "check_ins", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"user_id", "check_date"})
-})
+@Table(name = "check_ins")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -33,6 +31,9 @@ public class CheckIn {
     @Column(length = 500)
     private String remark;
 
+    @Column(name = "picture_url", length = 1000)
+    private String pictureUrl;
+
     @PrePersist
     protected void onCreate() {
         checkTime = LocalDateTime.now();
@@ -41,5 +42,6 @@ public class CheckIn {
         }
     }
 }
+
 
 

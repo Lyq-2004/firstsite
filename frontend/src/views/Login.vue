@@ -72,7 +72,7 @@ export default {
                 response.data.userId
               )
               ElMessage.success('登录成功')
-              router.push('/checkin')
+              router.push('/home')
             } else {
               ElMessage.error(response.message || '登录失败')
             }
@@ -126,5 +126,6 @@ export default {
   color: #666;
 }
 </style>
+
 
 

@@ -18,18 +18,15 @@ public class CheckInService {
     private final CheckInRepository checkInRepository;
 
     @Transactional
-    public CheckIn checkIn(User user, String remark) {
+    public CheckIn checkIn(User user, String remark, String pictureUrl) {
         LocalDate today = LocalDate.now();
-        Optional<CheckIn> existingCheckIn = checkInRepository.findByUserAndCheckDate(user, today);
         
-        if (existingCheckIn.isPresent()) {
-            throw new RuntimeException("今日已打卡，请勿重复打卡");
-        }
-        
+        // 允许多次打卡
         CheckIn checkIn = new CheckIn();
         checkIn.setUser(user);
         checkIn.setCheckDate(today);
         checkIn.setRemark(remark);
+        checkIn.setPictureUrl(pictureUrl);
         return checkInRepository.save(checkIn);
     }
 
@@ -46,5 +43,6 @@ public class CheckInService {
         return checkInRepository.findByUserAndDateRange(user, startDate, endDate);
     }
 }
+
 
 

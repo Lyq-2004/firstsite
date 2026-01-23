@@ -3,6 +3,11 @@
     <el-card class="history-card">
       <template #header>
         <div class="card-header">
+          <div class="header-left">
+            <el-button type="text" @click="goBack" class="back-button">
+              <el-icon><ArrowLeft /></el-icon> 返回
+            </el-button>
+          </div>
           <h2>打卡历史</h2>
         </div>
       </template>
@@ -30,6 +35,20 @@
           </template>
         </el-table-column>
         <el-table-column prop="remark" label="备注" />
+        <el-table-column prop="pictureUrl" label="照片" width="200">
+          <template #default="scope">
+            <div v-if="scope.row.pictureUrl" class="image-cell">
+              <el-image
+                :src="scope.row.pictureUrl"
+                :preview-src-list="[scope.row.pictureUrl]"
+                fit="cover"
+                style="width: 100px; height: 100px; cursor: pointer;"
+                :preview-teleported="true"
+              />
+            </div>
+            <span v-else style="color: #909399;">无照片</span>
+          </template>
+        </el-table-column>
       </el-table>
 
       <div v-if="checkInList.length === 0 && !loading" class="empty-state">
@@ -41,15 +60,22 @@
 
 <script>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { ArrowLeft } from '@element-plus/icons-vue'
 import api from '../utils/api'
 
 export default {
   name: 'History',
   setup() {
+    const router = useRouter()
     const loading = ref(false)
     const checkInList = ref([])
     const dateRange = ref(null)
+
+    const goBack = () => {
+      router.push('/checkin-function')
+    }
 
     const formatDateTime = (dateTime) => {
       if (!dateTime) return '-'
@@ -97,7 +123,9 @@ export default {
       formatDateTime,
       loadHistory,
       handleDateChange,
-      resetFilter
+      resetFilter,
+      goBack,
+      ArrowLeft
     }
   }
 }
@@ -118,6 +146,24 @@ export default {
 
 .card-header {
   text-align: center;
+  position: relative;
+}
+
+.header-left {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.back-button {
+  color: #667eea;
+  font-size: 14px;
+  padding: 0;
+}
+
+.back-button:hover {
+  color: #764ba2;
 }
 
 .card-header h2 {
@@ -133,6 +179,13 @@ export default {
 .empty-state {
   margin-top: 40px;
 }
+
+.image-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 </style>
+
 
 

@@ -3,6 +3,11 @@
     <el-card class="register-card">
       <template #header>
         <div class="card-header">
+          <div class="header-left">
+            <el-button type="text" @click="goBack" class="back-button">
+              <el-icon><ArrowLeft /></el-icon> 返回
+            </el-button>
+          </div>
           <h2>用户注册</h2>
         </div>
       </template>
@@ -36,6 +41,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { ElMessage } from 'element-plus'
+import { ArrowLeft } from '@element-plus/icons-vue'
 import api from '../utils/api'
 
 export default {
@@ -65,6 +71,10 @@ export default {
       ]
     }
 
+    const goBack = () => {
+      router.push('/login')
+    }
+
     const handleRegister = async () => {
       if (!registerFormRef.value) return
       
@@ -80,7 +90,7 @@ export default {
                 response.data.userId
               )
               ElMessage.success('注册成功')
-              router.push('/checkin')
+              router.push('/home')
             } else {
               ElMessage.error(response.message || '注册失败')
             }
@@ -98,7 +108,9 @@ export default {
       registerFormRef,
       rules,
       loading,
-      handleRegister
+      handleRegister,
+      goBack,
+      ArrowLeft
     }
   }
 }
@@ -121,6 +133,24 @@ export default {
 
 .card-header {
   text-align: center;
+  position: relative;
+}
+
+.header-left {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.back-button {
+  color: #667eea;
+  font-size: 14px;
+  padding: 0;
+}
+
+.back-button:hover {
+  color: #764ba2;
 }
 
 .card-header h2 {
@@ -134,5 +164,6 @@ export default {
   color: #666;
 }
 </style>
+
 
 

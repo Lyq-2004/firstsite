@@ -27,13 +27,14 @@ public class CheckInController {
 
     @PostMapping
     public ApiResponse<CheckIn> checkIn(@RequestHeader("Authorization") String authHeader,
-                                       @RequestParam(required = false) String remark) {
+                                       @RequestParam(required = false) String remark,
+                                       @RequestParam(required = false) String pictureUrl) {
         try {
             Long userId = extractUserIdFromToken(authHeader);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("用户不存在"));
             
-            CheckIn checkIn = checkInService.checkIn(user, remark);
+            CheckIn checkIn = checkInService.checkIn(user, remark, pictureUrl);
             return ApiResponse.success("打卡成功", checkIn);
         } catch (Exception e) {
             return ApiResponse.error(e.getMessage());

@@ -4,7 +4,7 @@ import { useAuthStore } from '../stores/auth'
 const routes = [
   {
     path: '/',
-    redirect: '/checkin'
+    redirect: '/home'
   },
   {
     path: '/login',
@@ -19,6 +19,12 @@ const routes = [
     meta: { requiresAuth: false }
   },
   {
+    path: '/home',
+    name: 'Home',
+    component: () => import('../views/Home.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/checkin',
     name: 'CheckIn',
     component: () => import('../views/CheckIn.vue'),
@@ -28,6 +34,12 @@ const routes = [
     path: '/history',
     name: 'History',
     component: () => import('../views/History.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/checkin-function',
+    name: 'CheckInFunction',
+    component: () => import('../views/CheckInFunction.vue'),
     meta: { requiresAuth: true }
   }
 ]
@@ -43,12 +55,13 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')
   } else if ((to.path === '/login' || to.path === '/register') && authStore.isAuthenticated) {
-    next('/checkin')
+    next('/home')
   } else {
     next()
   }
 })
 
 export default router
+
 
 
